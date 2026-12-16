@@ -1,0 +1,66 @@
+====================================================================
+AI-POWERED AUTONOMOUS SECURITY ROVER - PINOUT & WIRING REFERENCE
+====================================================================
+(Note: PIR HC-SR501 and Buzzer are excluded from this build.)
+
+1. POWER DISTRIBUTION
+---------------------
+- Battery Pack (3S 18650: 11.1V nominal / 12.6V full, 2000mAh)
+    Battery (+) ---> Main Power Switch ---> L298N 12V (VCC)
+    Battery (-) --------------------------> L298N GND (Common GND)
+
+- Common 5V & Common GND Rail (from L298N onboard 5V regulator)
+    L298N 5V  ---> Common 5V rail
+    L298N GND ---> Common GND rail
+
+
+2. ESP32-S3 DEVKIT (MAIN CONTROLLER)
+------------------------------------
+Power:
+    VIN / 5V  ---> Common 5V
+    GND       ---> Common GND
+
+L298N Motor Driver:
+    L298N ENA ---> ESP32-S3 GPIO 4   (PWM Left Motors)
+    L298N IN1 ---> ESP32-S3 GPIO 5   (Left Dir 1)
+    L298N IN2 ---> ESP32-S3 GPIO 6   (Left Dir 2)
+    L298N IN3 ---> ESP32-S3 GPIO 7   (Right Dir 1)
+    L298N IN4 ---> ESP32-S3 GPIO 8   (Right Dir 2)
+    L298N ENB ---> ESP32-S3 GPIO 9   (PWM Right Motors)
+    L298N OUT1/OUT2 ---> Left 2 DC Motors (wired in parallel)
+    L298N OUT3/OUT4 ---> Right 2 DC Motors (wired in parallel)
+
+SG90 Micro Servo (Rotates HC-SR04 Ultrasonic Sensor):
+    Orange (Signal) ---> ESP32-S3 GPIO 10
+    Red (VCC)       ---> Common 5V
+    Brown (GND)     ---> Common GND
+
+HC-SR04 Ultrasonic Sensor:
+    VCC  ---> Common 5V
+    GND  ---> Common GND
+    TRIG ---> ESP32-S3 GPIO 11
+    ECHO ---> ESP32-S3 GPIO 12 (via voltage divider: 5V -> 3.3V)
+              [ECHO] --- 1k Ohm ---+---> [GPIO 12]
+                                   |
+                                2k Ohm
+                                   |
+                              [Common GND]
+
+LEDs (Reserved / Planned):
+    Status / Alert LEDs ---> ESP32-S3 GPIO 13, GPIO 14
+                             (each with a 220-330 Ohm resistor to Common GND)
+
+
+3. ESP32-CAM (AI-THINKER)
+-------------------------
+Power (no data wires to ESP32-S3; communicates via Wi-Fi):
+    5V  (top-left pin)        ---> Common 5V
+    GND (pin right below 5V)  ---> Common GND
+    IO0, 3V3, U0T, U0R, etc.  ---> Leave UNCONNECTED
+
+
+4. COMMUNICATION OVERVIEW
+-------------------------
+- ESP32-CAM  --[Wi-Fi MJPEG :81/stream]--> Laptop (yolo_stream.py / YOLO11n)
+- Laptop     --[Wi-Fi / Firebase RTDB]---> ESP32-S3 DevKit
+- Web/Mobile App <--[Firebase RTDB + :81/stream]--> Rover & Laptop

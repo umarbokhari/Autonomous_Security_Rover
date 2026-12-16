@@ -1,0 +1,14 @@
+# Python virtual environment & cache
+venv/
+__pycache__/
+*.py[cod]
+Ultralytics/
+
+# Secrets / local config
+.env
+firebase-key.json
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store

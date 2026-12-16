@@ -1,0 +1,24 @@
+timestamp,label,confidence,position,screenshot
+2026-12-15 21:25:10,person,0.46,CENTER,snapshots\human_20261215_212510.jpg
+2026-12-15 21:25:35,person,0.46,CENTER,snapshots\human_20261215_212535.jpg
+2026-12-15 21:27:18,person,0.59,RIGHT,snapshots\human_20261215_212718.jpg
+2026-12-15 21:27:25,person,0.71,RIGHT,snapshots\human_20261215_212725.jpg
+2026-12-15 21:28:32,person,0.61,RIGHT,snapshots\human_20261215_212832.jpg
+2026-12-15 21:28:46,person,0.65,CENTER,snapshots\human_20261215_212846.jpg
+2026-12-15 21:28:58,person,0.87,LEFT,snapshots\human_20261215_212858.jpg
+2026-12-15 21:29:15,person,0.55,CENTER,snapshots\human_20261215_212915.jpg
+2026-12-15 21:29:29,person,0.46,CENTER,snapshots\human_20261215_212929.jpg
+2026-12-15 21:31:46,person,0.63,CENTER,snapshots\human_20261215_213146.jpg
+2026-12-15 21:54:24,person,0.45,RIGHT,snapshots\human_20261215_215424.jpg
+2026-12-15 21:55:18,person,0.50,CENTER,snapshots\human_20261215_215518.jpg
+2026-12-15 22:01:23,person,0.62,RIGHT,snapshots\human_20261215_220123.jpg
+2026-12-15 22:32:41,person,0.78,RIGHT,snapshots\human_20261215_223241.jpg
+2026-12-15 22:34:32,person,0.56,RIGHT,snapshots\human_20261215_223432.jpg
+2026-12-15 22:34:56,person,0.64,RIGHT,snapshots\human_20261215_223456.jpg
+2026-12-15 22:35:06,person,0.56,LEFT,snapshots\human_20261215_223506.jpg
+2026-12-15 22:35:21,person,0.82,CENTER,snapshots\human_20261215_223521.jpg
+2026-12-15 22:36:10,person,0.86,RIGHT,snapshots\human_20261215_223610.jpg
+2026-12-15 22:36:33,person,0.84,RIGHT,snapshots\human_20261215_223633.jpg
+2026-12-15 22:36:43,person,0.47,LEFT,snapshots\human_20261215_223643.jpg
+2026-12-15 22:36:54,person,0.47,LEFT,snapshots\human_20261215_223654.jpg
+2026-12-15 23:50:03,person,0.49,RIGHT,snapshots\human_20261215_235003.jpg

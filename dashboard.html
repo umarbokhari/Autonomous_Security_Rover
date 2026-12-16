@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>AI Security Rover — Control Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #141b2d;
+      --card-border: #23304d;
+      --text: #e6edf7;
+      --muted: #8ea0c0;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    header {
+      max-width: 1120px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+    }
+
+    .title-group h1 {
+      font-size: 1.2rem;
+      letter-spacing: 0.3px;
+    }
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(142, 160, 192, 0.14);
+      border: 1px solid var(--card-border);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.alert  { background: var(--red);   box-shadow: 0 0 10px var(--red); }
+
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Alert Banner */
+    #alertBanner {
+      max-width: 1120px;
+      margin: 0 auto 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid var(--red);
+      border-radius: 12px;
+      color: #fecaca;
+      font-weight: 600;
+      animation: pulse 1.2s infinite;
+    }
+    #alertBanner.active { display: flex; }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50%      { box-shadow: 0 0 18px 2px rgba(239, 68, 68, 0.55); }
+    }
+
+    /* Video Panel */
+    .stream-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .stream-bar input {
+      flex: 1;
+      min-width: 180px;
+      background: #0d1324;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #070b15;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+    .video-placeholder {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 16px;
+    }
+
+    /* Buttons */
+    button {
+      background: #1e2942;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button:hover { background: #293859; }
+    button:active { transform: scale(0.96); }
+    button.primary { background: var(--accent); border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger { background: rgba(239, 68, 68, 0.22); border-color: var(--red); color: #fecaca; }
+    button.danger:hover { background: rgba(239, 68, 68, 0.38); }
+    button.active-mode { background: var(--green); border-color: var(--green); color: #052e16; }
+
+    /* Telemetry Tiles */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tile {
+      background: #0d1324;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .tile .label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tile .value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Mode Switch */
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    /* D-Pad */
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 270px;
+      margin: 0 auto 16px;
+    }
+    .dpad button {
+      height: 54px;
+      font-size: 0.92rem;
+      touch-action: none;
+    }
+    .dpad .empty { visibility: hidden; }
+
+    /* Servo */
+    .servo-box {
+      background: #0d1324;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .servo-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .servo-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>AI Security Rover Dashboard</h1>
+      <p id="dbSubtitle">Firebase: YOUR_FIREBASE_RTDB_URL</p>
+    </div>
+    <div class="status-pill">
+      <span id="statusDot" class="dot"></span>
+      <span id="statusText">Connecting...</span>
+    </div>
+  </header>
+
+  <div id="alertBanner">
+    <span id="alertText">HUMAN DETECTED — ALERT ACTIVE</span>
+    <button class="danger" onclick="clearAlert()">Clear Alert</button>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: LIVE CAMERA & DETECTIONS -->
+    <section class="card">
+      <h2>
+        <span>ESP32-CAM Live Feed</span>
+        <button id="flashBtn" onclick="toggleFlash()" style="padding:5px 10px;font-size:0.76rem;">Flash: OFF</button>
+      </h2>
+
+      <div class="stream-bar">
+        <input id="camUrlInput" type="text" placeholder="http://192.168.x.x:81/stream" />
+        <button class="primary" onclick="connectCamera()">Connect</button>
+      </div>
+
+      <div class="video-box">
+        <img id="camStream" alt="ESP32-CAM Stream" />
+        <div id="camPlaceholder" class="video-placeholder">
+          Enter your ESP32-CAM Stream URL above (e.g. <code>http://192.168.43.100:81/stream</code>) and click <strong>Connect</strong>.
+        </div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <h2>Latest YOLO11n Detection</h2>
+        <div class="telemetry-grid" style="margin-bottom:0;">
+          <div class="tile">
+            <div class="label">Object &amp; Confidence</div>
+            <div id="detLabel" class="value">—</div>
+          </div>
+          <div class="tile">
+            <div class="label">Position / Time</div>
+            <div id="detMeta" class="value" style="font-size:0.9rem;">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: TELEMETRY & CONTROLS -->
+    <section class="card">
+      <h2>Rover Telemetry</h2>
+      <div class="telemetry-grid">
+        <div class="tile">
+          <div class="label">State</div>
+          <div id="valState" class="value">—</div>
+        </div>
+        <div class="tile">
+          <div class="label">Distance (HC-SR04)</div>
+          <div id="valDist" class="value">— cm</div>
+        </div>
+      </div>
+
+      <h2>Operating Mode</h2>
+      <div class="mode-row">
+        <button id="btnManual" onclick="setMode('MANUAL')">MANUAL</button>
+        <button id="btnAuto"   onclick="setMode('AUTO')">AUTO PATROL</button>
+      </div>
+
+      <h2>Drive Controls</h2>
+      <div class="dpad">
+        <div class="empty"></div>
+        <button data-cmd="FORWARD">▲ FWD</button>
+        <div class="empty"></div>
+
+        <button data-cmd="LEFT">◀ LEFT</button>
+        <button class="danger" onclick="sendCmd('STOP')">■ STOP</button>
+        <button data-cmd="RIGHT">RIGHT ▶</button>
+
+        <div class="empty"></div>
+        <button data-cmd="BACKWARD">▼ REV</button>
+        <div class="empty"></div>
+      </div>
+
+      <div class="servo-box">
+        <div class="servo-header">
+          <span>Ultrasonic Servo (SG90)</span>
+          <strong id="servoVal">90°</strong>
+        </div>
+        <input id="servoSlider" type="range" min="30" max="150" value="90"
+               oninput="document.getElementById('servoVal').textContent = this.value + '°'"
+               onchange="setServo(this.value)" />
+        <div class="servo-presets">
+          <button onclick="setServo(150)">Left (150°)</button>
+          <button onclick="setServo(90)">Center (90°)</button>
+          <button onclick="setServo(30)">Right (30°)</button>
+        </div>
+      </div>
+
+      <p class="hint">Keyboard shortcuts: <strong>W A S D</strong> or <strong>Arrow Keys</strong> to drive, <strong>Space</strong> to stop.</p>
+    </section>
+  </div>
+
+  <script>
+    // Pre-configured with your Firebase Realtime Database URL (Test Mode: no API key needed)
+    const FIREBASE_DB_URL = "YOUR_FIREBASE_RTDB_URL";
+
+    let flashOn = false;
+    let currentMode = "MANUAL";
+    let activeKey = null;
+
+    // Load saved ESP32-CAM URL
+    const camInput = document.getElementById("camUrlInput");
+    camInput.value = localStorage.getItem("rover_cam_url") || "http://10.66.112.84:81/stream";
+
+    function connectCamera() {
+      const url = camInput.value.trim();
+      if (!url) return;
+      localStorage.setItem("rover_cam_url", url);
+      const img = document.getElementById("camStream");
+      const ph = document.getElementById("camPlaceholder");
+      img.onload = () => { img.style.display = "block"; ph.style.display = "none"; };
+      img.onerror = () => {
+        img.style.display = "none";
+        ph.style.display = "block";
+        ph.innerHTML = "Could not load stream. Check that your device is on the same Wi-Fi hotspot as the ESP32-CAM.";
+      };
+      img.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
+    }
+
+    function toggleFlash() {
+      const url = camInput.value.trim();
+      try {
+        const u = new URL(url);
+        flashOn = !flashOn;
+        fetch(`http://${u.hostname}/flash?state=${flashOn ? "on" : "off"}`, { mode: "no-cors" }).catch(() => {});
+        document.getElementById("flashBtn").textContent = "Flash: " + (flashOn ? "ON" : "OFF");
+      } catch {
+        alert("Enter a valid ESP32-CAM Stream URL first.");
+      }
+    }
+
+    async function patchControl(data) {
+      try {
+        await fetch(`${FIREBASE_DB_URL}/rover/control.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+      } catch (e) {
+        console.error("Firebase write failed:", e);
+      }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      updateModeButtons();
+      patchControl({ mode, command: "STOP" });
+    }
+
+    function sendCmd(cmd) {
+      if (cmd !== "STOP" && currentMode !== "MANUAL") {
+        currentMode = "MANUAL";
+        updateModeButtons();
+        patchControl({ mode: "MANUAL", command: cmd });
+      } else {
+        patchControl({ command: cmd });
+      }
+    }
+
+    function setServo(angle) {
+      const a = Number(angle);
+      document.getElementById("servoSlider").value = a;
+      document.getElementById("servoVal").textContent = a + "°";
+      patchControl({ servo_angle: a });
+    }
+
+    function clearAlert() {
+      patchControl({ led_alert: false });
+    }
+
+    function updateModeButtons() {
+      document.getElementById("btnManual").classList.toggle("active-mode", currentMode === "MANUAL");
+      document.getElementById("btnAuto").classList.toggle("active-mode", currentMode === "AUTO");
+    }
+
+    // Hold-to-drive on D-Pad buttons (mouse + touch)
+    document.querySelectorAll(".dpad button[data-cmd]").forEach((btn) => {
+      const cmd = btn.dataset.cmd;
+      const start = (e) => { e.preventDefault(); sendCmd(cmd); };
+      const stop  = (e) => { e.preventDefault(); sendCmd("STOP"); };
+      btn.addEventListener("mousedown", start);
+      btn.addEventListener("mouseup", stop);
+      btn.addEventListener("mouseleave", () => { /* keep safe */ });
+      btn.addEventListener("touchstart", start, { passive: false });
+      btn.addEventListener("touchend", stop, { passive: false });
+      btn.addEventListener("touchcancel", stop, { passive: false });
+    });
+
+    // Keyboard controls (WASD / Arrows / Space)
+    const keyMap = {
+      w: "FORWARD", arrowup: "FORWARD",
+      s: "BACKWARD", arrowdown: "BACKWARD",
+      a: "LEFT", arrowleft: "LEFT",
+      d: "RIGHT", arrowright: "RIGHT",
+      " ": "STOP",
+    };
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      const k = e.key.toLowerCase();
+      if (keyMap[k] && activeKey !== k) {
+        e.preventDefault();
+        activeKey = k;
+        sendCmd(keyMap[k]);
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      const k = e.key.toLowerCase();
+      if (activeKey === k && k !== " ") {
+        activeKey = null;
+        sendCmd("STOP");
+      } else if (activeKey === k) {
+        activeKey = null;
+      }
+    });
+
+    // Live polling from Firebase Realtime Database every 500ms
+    async function pollFirebase() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/rover.json`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json() || {};
+
+        const tel = data.telemetry || {};
+        const ctrl = data.control || {};
+        const det = data.detections || {};
+
+        // Status pill
+        const online = tel.status === "online";
+        const human = Boolean(tel.human_detected || ctrl.led_alert);
+        const dot = document.getElementById("statusDot");
+        dot.className = "dot " + (human ? "alert" : (online ? "online" : ""));
+        document.getElementById("statusText").textContent = human
+          ? "ALERT: HUMAN DETECTED"
+          : (online ? "Rover Online" : "Waiting for Rover...");
+
+        // Telemetry
+        document.getElementById("valState").textContent = tel.state || "—";
+        const dist = tel.distance_cm;
+        const distEl = document.getElementById("valDist");
+        if (typeof dist === "number") {
+          distEl.textContent = dist.toFixed(1) + " cm";
+          distEl.style.color = dist < 25 ? "var(--red)" : (dist < 50 ? "var(--yellow)" : "var(--green)");
+        } else {
+          distEl.textContent = "— cm";
+        }
+
+        if (tel.mode === "AUTO" || tel.mode === "MANUAL") {
+          currentMode = tel.mode;
+          updateModeButtons();
+        }
+
+        // Alert banner
+        const banner = document.getElementById("alertBanner");
+        banner.classList.toggle("active", human);
+        if (human && det.label) {
+          const pct = det.confidence ? Math.round(det.confidence * 100) + "%" : "";
+          document.getElementById("alertText").textContent =
+            `HUMAN DETECTED (${pct} ${det.position || ""}) — ALERT ACTIVE`;
+        }
+
+        // Latest detection
+        if (det.label) {
+          const pct = det.confidence ? ` (${Math.round(det.confidence * 100)}%)` : "";
+          document.getElementById("detLabel").textContent = det.label.toUpperCase() + pct;
+          const timeStr = det.timestamp ? new Date(det.timestamp * 1000).toLocaleTimeString() : "";
+          document.getElementById("detMeta").textContent = `${det.position || "—"} • ${timeStr}`;
+        }
+      } catch (e) {
+        document.getElementById("statusDot").className = "dot";
+        document.getElementById("statusText").textContent = "Firebase Offline";
+      }
+    }
+
+    updateModeButtons();
+    pollFirebase();
+    setInterval(pollFirebase, 500);
+  </script>
+</body>
+</html>
